@@ -125,6 +125,8 @@ a.go{display:block;padding:14px;color:inherit;text-decoration:none}
 dialog.sheet[open]>:not(h2){animation:item .6s cubic-bezier(.22,1,.36,1) both}dialog.sheet[open]>:nth-child(3){animation-delay:.04s}dialog.sheet[open]>:nth-child(n+4){animation-delay:.08s}
 @keyframes item{from{transform:translateY(22px)}}.sheet h2{touch-action:none;cursor:grab}.sheet h2::before{content:"";display:block;width:38px;height:5px;margin:0 auto 8px;border-radius:9px;background:#8886}
 @media(prefers-reduced-motion:reduce){dialog.sheet[open]>*{animation:none!important}}
+#down{position:absolute;right:6px;bottom:6px;min-width:44px;height:44px;padding:0 12px;border-radius:22px;font-weight:700}#down[hidden]{display:none}
+#view{margin:auto;border:0;border-radius:24px;padding:16px;text-align:center;color:inherit;width:min(86vw,360px)}#view::backdrop{background:#000a}#view img{width:100%;border-radius:18px}#view p{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <style>
 /* 6.1 */
@@ -159,13 +161,14 @@ dialog.sheet[open]>:not(h2){animation:item .6s cubic-bezier(.22,1,.36,1) both}di
   <section class="page" data-v="2" hidden><h1>সেটিংস</h1>
     <div class="glass mecard"><i class="av" id="myface">＋</i><div><div id="me"></div><small>ছবি বদলাতে চাপুন</small></div></div><input type="file" id="pic" accept="image/*" hidden>
     <div class="list glass"><button class="go" data-s="look">চেহারা ও ফন্ট</button><button class="go" data-s="snd">মেসেজ ও শব্দ</button><button class="go" data-s="acc">গোপনীয়তা ও অ্যাকাউন্ট</button></div>
-    <div class="list glass"><button id="out" style="color:#ff3b30">লগআউট</button></div><p class="day">আড্ডা চ্যাট, ভার্সন ৬.১</p><p class="credit" lang="en"><b>MD Shihab</b>Junior Web Developer</p></section>
+    <div class="list glass"><button id="out" style="color:#ff3b30">লগআউট</button></div><p class="day">আড্ডা চ্যাট, ভার্সন ৬.২</p><p class="credit" lang="en"><b>MD Shihab</b>Junior Web Developer</p></section>
   <nav id="bar" class="glass"><span id="bub"></span><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12 7.6L4 20.5l1.4-4.6A8.4 8.4 0 1 1 21 11.5Z"/></svg></b>চ্যাট</button><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5"/></svg></b>খুঁজুন</button><button><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg></b>সেটিংস</button></nav>
 </div>
 <main id="chat" hidden>
   <header class="glass row" style="padding:8px"><button id="back" aria-label="পেছনে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><i class="av" id="hface"></i><span><b id="title"></b><small id="status"></small></span><button id="more" aria-label="আরও"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></header>
   <input id="msearch" type="search" placeholder="এই চ্যাটে খুঁজুন" hidden>
   <div id="msgs" aria-live="polite"></div>
+  <div style="position:relative;height:0;margin-top:-8px;z-index:2"><button id="down" class="glass" aria-label="নিচে যান" hidden></button></div>
   <button id="replying" hidden></button>
   <form id="send"><button type="button" id="like" aria-label="লাইক">👍</button><input id="text" placeholder="মেসেজ লিখুন" maxlength="1000" autocomplete="off"><button class="pri" aria-label="পাঠান"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
   <button id="unblock" hidden>আনব্লক করে মেসেজ পাঠান</button>
@@ -185,7 +188,8 @@ dialog.sheet[open]>:not(h2){animation:item .6s cubic-bezier(.22,1,.36,1) both}di
 // ভাষা: নতুন ব্যবহারকারীর ফোনের ভাষা, পুরোনোদের বাংলা
 let LANG="bn";
 try{LANG=localStorage.getItem("lang")||(localStorage.getItem("adda")||navigator.language.startsWith("bn")?"bn":"en");localStorage.setItem("lang",LANG)}catch{}
-const EN={"ইন্টারনেট সংযোগ নেই": "No internet connection", "আড্ডা চ্যাট": "Adda Chat", "লগইন": "Log in", "নতুন অ্যাকাউন্ট খুলুন": "Create new account", "পাসওয়ার্ড ভুলে গেছি": "Forgot password", "বন্ধু খুঁজুন": "Find friends", "খুঁজুন": "Search", "সেটিংস": "Settings", "চেহারা ও ফন্ট": "Appearance & font", "মেসেজ ও শব্দ": "Messages & sound", "গোপনীয়তা ও অ্যাকাউন্ট": "Privacy & account", "লগআউট": "Log out", "আড্ডা চ্যাট, ভার্সন ৬.১": "Adda Chat, version 6.1", "চ্যাট": "Chats", "আনব্লক করে মেসেজ পাঠান": "Unblock to send messages", "সিস্টেম": "System", "লাইট": "Light", "ডার্ক": "Dark", "ফন্ট": "Font", "ডিভাইসের ফন্ট": "Device font", "হিন্দ শিলিগুড়ি (বাংলা)": "Hind Siliguri (Bangla)", "নোটো সান্স (বাংলা)": "Noto Sans (Bangla)", "Inter (English) + বাংলা": "Inter (English) + Bangla", "লেখার আকার": "Text size", "ছোট": "Small", "মাঝারি": "Medium", "বড়": "Large", "ঝাপসা": "Blur", "হয়ে গেছে": "Done", "মেসেজের শব্দ": "Message sound", "নাম পরিবর্তন": "Change name", "ব্লক করা ব্যক্তি": "Blocked people", "পাসওয়ার্ড রিসেট": "Reset password", "আপনার নাম": "Your name", "মোবাইল নাম্বার (বন্ধু এটি দিয়ে খুঁজবে)": "Mobile number with +country code", "ইমেইল": "Email", "পাসওয়ার্ড (কমপক্ষে ৬)": "Password (at least 6)", "চ্যাট খুঁজুন": "Search chats", "পেছনে": "Back", "আরও": "More", "এই চ্যাটে খুঁজুন": "Search in this chat", "লাইক": "Like", "মেসেজ লিখুন": "Message", "পাঠান": "Send", "Firebase লোড হয়নি। ইন্টারনেট দেখুন এবং সাইটের লিংকটি Chrome-এ খুলুন।": "Could not load. Check your internet and open the link in Chrome.", "অ্যাকাউন্ট খুলুন": "Sign up", "আগের অ্যাকাউন্টে লগইন": "Log in to existing account", "নাম দিন": "Enter your name", "সঠিক মোবাইল নাম্বার দিন": "Enter a valid number (+country code)", "এই নাম্বারে আগে থেকেই অ্যাকাউন্ট আছে": "This number already has an account", "ইমেইল বা পাসওয়ার্ড ভুল, অথবা অ্যাকাউন্ট খোলা হয়নি": "Wrong email or password, or no account yet", "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে": "This email already has an account", "ইমেইলটি সঠিক নয়": "Invalid email", "অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার করুন": "Too many attempts. Try again later", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection", "হয়নি:": "Failed:", "আগে ইমেইল লিখুন": "Enter your email first", "অ্যাকাউন্ট থাকলে রিসেট লিংক যাবে। Spam ফোল্ডারও দেখুন।": "If the account exists, a reset link is on its way. Check Spam too.", "ব্যবহারকারী": "User", "অজানা": "Unknown", "ব্লক করা হয়েছে": "Blocked", "আনব্লক করা হয়েছে": "Unblocked", "হয়নি। নতুন rules.json Publish করুন": "Failed. Publish the new rules.json", "স্প্যাম": "Spam", "হয়রানি বা হুমকি": "Harassment or threats", "ভুয়া অ্যাকাউন্ট": "Fake account", "অন্যান্য": "Other", "রিপোর্ট জমা হয়েছে": "Report sent", "রিপোর্ট পাঠানো যায়নি": "Could not send report", "কাউকে ব্লক করা নেই": "No one is blocked", "নতুন": "New", "🚫 ব্লক করা": "🚫 Blocked", "কোনো চ্যাট নেই।": "No chats yet.", "এটি আপনার নিজের নাম্বার": "That is your own number", "এই নাম্বারে কাউকে পাওয়া যায়নি": "No one found with this number", "মেসেজ পাঠান": "Send a message", "ব্লক করা": "Blocked", "টাইপ করছে…": "typing…", "🟢 অনলাইনে": "🟢 Online", "শেষবার:": "Last seen:", "অফলাইনে": "Offline", "✓✓ দেখেছে": "✓✓ Seen", "↩ রিপ্লাই": "↩ Reply", "📋 কপি": "📋 Copy", "🗑 মুছুন": "🗑 Delete", "মেসেজ মুছে ফেলা হয়েছে": "Message deleted", "🚩 রিপোর্ট": "🚩 Report", "আরও পুরোনো মেসেজ": "Load older messages", "টাইপ করছে": "Typing", "বন্ধ": "Close", "✅ আনব্লক করুন": "✅ Unblock", "🚫 ব্লক করুন": "🚫 Block", "🚩 রিপোর্ট করুন": "🚩 Report", "🔍 মেসেজ খুঁজুন": "🔍 Search messages", "📌 আনপিন": "📌 Unpin", "📌 পিন করুন": "📌 Pin", "🗑 তালিকা থেকে চ্যাট সরান": "🗑 Remove chat from list", "আপনার তালিকা থেকে সরাবেন?": "Remove from your list?", "এই মেসেজ পাঠানো যায়নি": "Message not sent", "বাবলের রঙ": "Bubble colour", "নতুন নাম": "New name", "ইমেইল পাঠানো হয়েছে": "Email sent", "আনব্লক": "Unblock"};
+const EN={"ইন্টারনেট সংযোগ নেই": "No internet connection", "আড্ডা চ্যাট": "Adda Chat", "লগইন": "Log in", "নতুন অ্যাকাউন্ট খুলুন": "Create new account", "পাসওয়ার্ড ভুলে গেছি": "Forgot password", "বন্ধু খুঁজুন": "Find friends", "খুঁজুন": "Search", "সেটিংস": "Settings", "চেহারা ও ফন্ট": "Appearance & font", "মেসেজ ও শব্দ": "Messages & sound", "গোপনীয়তা ও অ্যাকাউন্ট": "Privacy & account", "লগআউট": "Log out", "আড্ডা চ্যাট, ভার্সন ৬.২": "Adda Chat, version 6.2", "চ্যাট": "Chats", "আনব্লক করে মেসেজ পাঠান": "Unblock to send messages", "সিস্টেম": "System", "লাইট": "Light", "ডার্ক": "Dark", "ফন্ট": "Font", "ডিভাইসের ফন্ট": "Device font", "হিন্দ শিলিগুড়ি (বাংলা)": "Hind Siliguri (Bangla)", "নোটো সান্স (বাংলা)": "Noto Sans (Bangla)", "Inter (English) + বাংলা": "Inter (English) + Bangla", "লেখার আকার": "Text size", "ছোট": "Small", "মাঝারি": "Medium", "বড়": "Large", "ঝাপসা": "Blur", "হয়ে গেছে": "Done", "মেসেজের শব্দ": "Message sound", "নাম পরিবর্তন": "Change name", "ব্লক করা ব্যক্তি": "Blocked people", "পাসওয়ার্ড রিসেট": "Reset password", "আপনার নাম": "Your name", "মোবাইল নাম্বার (বন্ধু এটি দিয়ে খুঁজবে)": "Mobile number with +country code", "ইমেইল": "Email", "পাসওয়ার্ড (কমপক্ষে ৬)": "Password (at least 6)", "চ্যাট খুঁজুন": "Search chats", "পেছনে": "Back", "আরও": "More", "এই চ্যাটে খুঁজুন": "Search in this chat", "লাইক": "Like", "মেসেজ লিখুন": "Message", "পাঠান": "Send", "Firebase লোড হয়নি। ইন্টারনেট দেখুন এবং সাইটের লিংকটি Chrome-এ খুলুন।": "Could not load. Check your internet and open the link in Chrome.", "অ্যাকাউন্ট খুলুন": "Sign up", "আগের অ্যাকাউন্টে লগইন": "Log in to existing account", "নাম দিন": "Enter your name", "সঠিক মোবাইল নাম্বার দিন": "Enter a valid number (+country code)", "এই নাম্বারে আগে থেকেই অ্যাকাউন্ট আছে": "This number already has an account", "ইমেইল বা পাসওয়ার্ড ভুল, অথবা অ্যাকাউন্ট খোলা হয়নি": "Wrong email or password, or no account yet", "এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে": "This email already has an account", "ইমেইলটি সঠিক নয়": "Invalid email", "অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার করুন": "Too many attempts. Try again later", "ইন্টারনেট সংযোগ দেখুন": "Check your internet connection", "হয়নি:": "Failed:", "আগে ইমেইল লিখুন": "Enter your email first", "অ্যাকাউন্ট থাকলে রিসেট লিংক যাবে। Spam ফোল্ডারও দেখুন।": "If the account exists, a reset link is on its way. Check Spam too.", "ব্যবহারকারী": "User", "অজানা": "Unknown", "ব্লক করা হয়েছে": "Blocked", "আনব্লক করা হয়েছে": "Unblocked", "হয়নি। নতুন rules.json Publish করুন": "Failed. Publish the new rules.json", "স্প্যাম": "Spam", "হয়রানি বা হুমকি": "Harassment or threats", "ভুয়া অ্যাকাউন্ট": "Fake account", "অন্যান্য": "Other", "রিপোর্ট জমা হয়েছে": "Report sent", "রিপোর্ট পাঠানো যায়নি": "Could not send report", "কাউকে ব্লক করা নেই": "No one is blocked", "নতুন": "New", "🚫 ব্লক করা": "🚫 Blocked", "কোনো চ্যাট নেই।": "No chats yet.", "এটি আপনার নিজের নাম্বার": "That is your own number", "এই নাম্বারে কাউকে পাওয়া যায়নি": "No one found with this number", "মেসেজ পাঠান": "Send a message", "ব্লক করা": "Blocked", "টাইপ করছে…": "typing…", "🟢 অনলাইনে": "🟢 Online", "শেষবার:": "Last seen:", "অফলাইনে": "Offline", "✓✓ দেখেছে": "✓✓ Seen", "↩ রিপ্লাই": "↩ Reply", "📋 কপি": "📋 Copy", "🗑 মুছুন": "🗑 Delete", "মেসেজ মুছে ফেলা হয়েছে": "Message deleted", "🚩 রিপোর্ট": "🚩 Report", "আরও পুরোনো মেসেজ": "Load older messages", "টাইপ করছে": "Typing", "বন্ধ": "Close", "✅ আনব্লক করুন": "✅ Unblock", "🚫 ব্লক করুন": "🚫 Block", "🚩 রিপোর্ট করুন": "🚩 Report", "🔍 মেসেজ খুঁজুন": "🔍 Search messages", "📌 আনপিন": "📌 Unpin", "📌 পিন করুন": "📌 Pin", "🗑 তালিকা থেকে চ্যাট সরান": "🗑 Remove chat from list", "আপনার তালিকা থেকে সরাবেন?": "Remove from your list?", "এই মেসেজ পাঠানো যায়নি": "Message not sent", "বাবলের রঙ": "Bubble colour", "নতুন নাম": "New name", "ইমেইল পাঠানো হয়েছে": "Email sent", "আনব্লক": "Unblock"};
+Object.assign(EN,{"🔔 আনমিউট করুন": "🔔 Unmute", "🔕 মিউট করুন": "🔕 Mute", "🖼 ওয়ালপেপার": "🖼 Wallpaper", "↪ ফরওয়ার্ড": "↪ Forward", "পাঠানো হয়েছে": "Sent", "ডিফল্ট": "Default", "আকাশি": "Sky", "সবুজ": "Green", "বেগুনি": "Purple", "গোলাপি": "Pink", "কমলা": "Orange", "📝 About লিখুন": "📝 Edit About", "নিজের সম্পর্কে লিখুন": "Write about yourself", "সেভ হয়েছে": "Saved", "About সেভ হয়নি। rules.json দেখুন।": "About not saved. Check rules.json."});
 Object.assign(EN,{"লোড হচ্ছে":"Loading","লোড হচ্ছে…":"Loading…","ছবি বদলাতে চাপুন":"Tap to change photo","অ্যাকাউন্ট মুছুন":"Delete account","প্রাইভেসি পলিসি":"Privacy policy","স্থায়ীভাবে মুছুন":"Delete permanently","পাসওয়ার্ড দিন":"Enter password","বাতিল":"Cancel","অ্যাকাউন্ট, নাম্বার, ছবি ও আপনার চ্যাট তালিকার মেসেজ মুছে যাবে। ফেরত আনা যাবে না।":"Your account, number, photo and messages in your chat list will be deleted. This cannot be undone.","✏️ এডিট":"✏️ Edit","🗑 সবার জন্য মুছুন":"🗑 Delete for everyone","মেসেজ এডিট করুন":"Edit message","এডিট করা":"edited","✓✓ দেখেছে":"✓✓ Seen","✓ পাঠানো হয়েছে, এখনো দেখেনি":"✓ Sent, not seen yet","হয়নি":"Failed"});
 const tr=s=>LANG==="en"&&EN[s.trim()]?s.replace(s.trim(),EN[s.trim()]):s;
 const LOC=LANG==="en"?"en-US":"bn-BD";
@@ -291,7 +295,7 @@ async function start(u){
   onValue(R(".info/connected"),s=>{if(s.val())onDisconnect(R("status/"+uid)).set(now()).then(()=>set(R("status/"+uid),true))});
   onValue(R("blocks/"+uid),s=>{blocked=new Set(Object.keys(s.val()||{}));render();onBlock()});
   onValue(R("inbox/"+uid),async s=>{
-    const top=Math.max(0,...Object.values(s.val()||{}).filter(c=>c.unread).map(c=>c.time));
+    const top=Math.max(0,...Object.entries(s.val()||{}).filter(([i,c])=>c.unread&&!muted().includes(i)).map(([i,c])=>c.time));
     if(seenTime!==null&&top>seenTime)beep();
     seenTime=Math.max(top,seenTime||0);
     chats=await Promise.all(Object.entries(s.val()||{}).sort((a,b)=>b[1].time-a[1].time).map(async([id,c])=>{
@@ -305,7 +309,7 @@ async function start(u){
   });
 }
 let chats=[],ready=false;const names={},live={},photos={};
-const face=(e,id)=>{if(photos[id]){e.textContent="";e.style.background=`url(${photos[id]}) center/cover`}return e};
+const face=(e,id)=>{e.dataset.u=id;if(photos[id]){e.textContent="";e.style.background=`url(${photos[id]}) center/cover`}return e};
 const watch=id=>onValue(R(`users/${id}/photo`),x=>{photos[id]=x.val();if(id===uid)face($("myface"),uid);if(id===other)face($("hface"),id);render()});
 let blocked=new Set(),onBlock=()=>{},toastT;
 function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,2600)}
@@ -343,7 +347,7 @@ function render(){
   sync($("strip"),[["add","",()=>{const b=el("button",tr("নতুন"));b.prepend(el("i","＋"));b.onclick=()=>$("bar").querySelectorAll("button")[1].click();return b}],
     ...friends.map(c=>{const n=names[c.id]||"…",on=live[c.id]?"on":"";return[c.id,n+on+(photos[c.id]||"").slice(-24),()=>{const b=el("button","",on);b.append(face(el("i",[...n][0]),c.id),el("span",n));b.onclick=()=>openChat(c.id,n);return b}]})]);
   const rows=list.filter(c=>(names[c.id]||"").toLowerCase().includes(f)).map(c=>{
-    const n=names[c.id]||"…",sub=blocked.has(c.id)?tr("🚫 ব্লক করা"):(pins.includes(c.id)?"📌 ":"")+(c.text==="মেসেজ মুছে ফেলা হয়েছে"?tr(c.text):c.text),count=c.unread?(c.n||1).toLocaleString(LOC):"";
+    const n=names[c.id]||"…",sub=blocked.has(c.id)?tr("🚫 ব্লক করা"):(muted().includes(c.id)?"🔕 ":"")+(pins.includes(c.id)?"📌 ":"")+(c.text==="মেসেজ মুছে ফেলা হয়েছে"?tr(c.text):c.text),count=c.unread?(c.n||1).toLocaleString(LOC):"";
     const at=c.time?new Date(c.time).toLocaleTimeString(LOC,{hour:"numeric",minute:"2-digit"}):"";
     return[c.id,JSON.stringify([n,sub,count,at,(photos[c.id]||"").slice(-24)]),()=>{const b=person(c.id,n,sub);b.append(el("time",at));if(count)b.append(el("i",count,"badge"));return b}];
   });
@@ -394,6 +398,7 @@ function openChat(id,name){
       d.onclick=()=>{menu([
         [tr("↩ রিপ্লাই"),()=>setReply(d.dataset.q)],
         [tr("📋 কপি"),()=>navigator.clipboard.writeText(m.text)],
+        [tr("↪ ফরওয়ার্ড"),()=>forward(m.text)],
         ...(mine?[[tr("✏️ এডিট"),()=>{const t=prompt(tr("মেসেজ এডিট করুন"),m.text)?.trim().slice(0,1000);if(t)update(R(at2),{text:t,edited:true}).then(()=>preview(t)).catch(fail)}],
           [tr("🗑 সবার জন্য মুছুন"),()=>set(R(at2),{from:m.from,to:m.to,time:m.time,text:"",deleted:true}).then(()=>preview("মেসেজ মুছে ফেলা হয়েছে")).catch(fail)]]:[[tr("🚩 রিপোর্ট"),()=>report(id,m.text)]])
       ]);
@@ -407,10 +412,11 @@ function openChat(id,name){
     if(all.length>=limit&&!find)items.unshift(["older","",()=>{const o=el("button",tr("আরও পুরোনো মেসেজ"),"day");o.onclick=()=>{older=true;stops[0]();limit+=50;stops[0]=listen()};return o}]);
     if(typing&&!blocked.has(id)&&!find)items.push(["typing","",()=>{const t=el("div","","msg typing");t.setAttribute("aria-label",tr("টাইপ করছে"));t.append(el("i",""),el("i",""),el("i",""));return t}]);
     sync(box,items);
+    if(!near&&lastKey&&!find)fresh+=all.filter(k=>k>lastKey&&data[k].from!==uid).length;
     box.scrollTop=older?t+box.scrollHeight-h:near||(end!==lastKey&&data[end]?.from===uid)?box.scrollHeight:t;
-    older=false;lastKey=end;
+    older=false;lastKey=end;down();
   };
-  let limit=50,older=false,lastKey;
+  let limit=50,older=false,lastKey;fresh=0;$("down").hidden=true;
   $("msearch").value="";$("msearch").hidden=true;$("msearch").oninput=draw;
   $("text").value=localStorage.getItem("draft_"+cid)||"";
   markRead=()=>{
@@ -447,7 +453,7 @@ function menu(items){
 }
 $("more").onclick=()=>{
   const id=other,pins=load(),on=pins.includes(id);
-  menu([[blocked.has(id)?tr("✅ আনব্লক করুন"):tr("🚫 ব্লক করুন"),()=>block(id,!blocked.has(id))],[tr("🚩 রিপোর্ট করুন"),()=>report(id)],[tr("🔍 মেসেজ খুঁজুন"),()=>{$("msearch").hidden=false;$("msearch").focus()}],[on?tr("📌 আনপিন"):tr("📌 পিন করুন"),()=>{try{localStorage.setItem("pins",JSON.stringify(on?pins.filter(x=>x!==id):[...pins,id]))}catch{}render()}],
+  menu([[muted().includes(id)?tr("🔔 আনমিউট করুন"):tr("🔕 মিউট করুন"),()=>{const m=muted();localStorage.setItem("muted",JSON.stringify(m.includes(id)?m.filter(x=>x!==id):[...m,id]));render()}],[tr("🖼 ওয়ালপেপার"),()=>menu(WALLS.map(([n,v])=>[tr(n),()=>wall(v)]))],[blocked.has(id)?tr("✅ আনব্লক করুন"):tr("🚫 ব্লক করুন"),()=>block(id,!blocked.has(id))],[tr("🚩 রিপোর্ট করুন"),()=>report(id)],[tr("🔍 মেসেজ খুঁজুন"),()=>{$("msearch").hidden=false;$("msearch").focus()}],[on?tr("📌 আনপিন"):tr("📌 পিন করুন"),()=>{try{localStorage.setItem("pins",JSON.stringify(on?pins.filter(x=>x!==id):[...pins,id]))}catch{}render()}],
     [tr("🗑 তালিকা থেকে চ্যাট সরান"),()=>{if(confirm(tr("আপনার তালিকা থেকে সরাবেন?"))){remove(R(`inbox/${uid}/${id}`));$("back").click()}}]]);
 };
 $("like").onclick=()=>sendText("👍");
@@ -473,6 +479,44 @@ addEventListener("popstate",e=>{
   if(!$("chat").hidden)closeChat();
   selectTab(e.state?.tab||0);
 });
+
+// ৬.২: নিচে যান
+let fresh=0;
+function down(){const b=$("msgs"),far=b.scrollHeight-b.scrollTop-b.clientHeight>200;if(!far)fresh=0;$("down").hidden=!far;$("down").textContent=fresh?"↓ "+fresh.toLocaleString(LOC):"↓"}
+$("msgs").addEventListener("scroll",down);
+$("down").onclick=()=>$("msgs").scrollTo({top:$("msgs").scrollHeight,behavior:"smooth"});
+// মিউট
+function muted(){try{return JSON.parse(localStorage.getItem("muted"))||[]}catch{return[]}}
+// ফরওয়ার্ড
+function forward(text){
+  const list=chats.filter(c=>!blocked.has(c.id));
+  menu(list.map(c=>[names[c.id]||"…",async()=>{
+    const to=c.id,path=`chats/${[uid,to].sort().join("_")}/messages`,key=push(R(path)).key;
+    try{await update(ref(db),{[`${path}/${key}`]:{from:uid,to,text,time:now()},[`inbox/${uid}/${to}`]:{text,time:now(),unread:false},[`inbox/${to}/${uid}`]:{text,time:now(),unread:true,n:D.increment(1)}});toast(tr("পাঠানো হয়েছে"))}catch{toast(tr("হয়নি"))}
+  }]));
+}
+// ওয়ালপেপার
+const WALLS=[["ডিফল্ট",""],["আকাশি","#4aa8ff"],["সবুজ","#34a853"],["বেগুনি","#7d5cf0"],["গোলাপি","#e8437a"],["কমলা","#e8710a"]];
+function wall(v){$("msgs").style.background=v?`linear-gradient(160deg,${v}55,${v}18)`:"";$("msgs").style.borderRadius="20px";localStorage.setItem("wall",v)}
+wall(localStorage.getItem("wall")||"");
+// ছবি বড় করে দেখা ও About
+const view=document.createElement("dialog");view.id="view";view.className="glass";document.body.append(view);
+view.onclick=()=>view.close();addEventListener("popstate",()=>view.close());
+document.addEventListener("click",async e=>{
+  const a=e.target.closest(".av[data-u]");if(!a||a.id==="myface")return;
+  const id=a.dataset.u;if(a.id!=="hface"&&!photos[id])return;
+  e.stopPropagation();e.preventDefault();
+  const about=el("p","");view.replaceChildren();
+  if(photos[id]){const i=el("img","");i.src=photos[id];i.alt="";view.append(i)}
+  view.append(el("h3",a.id==="hface"?$("title").textContent:names[id]||""),about);view.showModal();
+  try{about.textContent=(await get(R(`users/${id}/about`))).val()||""}catch{}
+},true);
+const ab=el("button",tr("📝 About লিখুন"));$("rename").after(ab);
+ab.onclick=async()=>{
+  try{const old=(await get(R(`users/${uid}/about`))).val()||"",t=prompt(tr("নিজের সম্পর্কে লিখুন"),old);
+    if(t===null)return;await set(R(`users/${uid}/about`),t.trim().slice(0,100)||null);toast(tr("সেভ হয়েছে"))}
+  catch{toast(tr("About সেভ হয়নি। rules.json দেখুন।"))}
+};
 
 // সোয়াইপ করে রিপ্লাই
 let sw;
